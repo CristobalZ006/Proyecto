@@ -11,6 +11,9 @@ export default function Navbar({ cantidadItems = 0 }) {
     navigate('/');
   }
 
+  const puedeVerAdmin =
+    !estaAutenticado || usuario?.rol === 'ADMIN' || usuario?.rol === 'VENDEDOR';
+
   return (
     <nav className="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-secondary sticky-top py-3">
       <div className="container">
@@ -31,8 +34,7 @@ export default function Navbar({ cantidadItems = 0 }) {
         </button>
 
         <div className="collapse navbar-collapse" id="navbarValoSpark">
-          <ul className="navbar-nav ms-auto align-items-center gap-3">
-            {/* Navegación del catálogo */}
+          <ul className="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-2">
             <li className="nav-item">
               <NavLink className="nav-link" to="/">Inicio</NavLink>
             </li>
@@ -48,48 +50,44 @@ export default function Navbar({ cantidadItems = 0 }) {
             <li className="nav-item">
               <NavLink className="nav-link" to="/packs">Packs</NavLink>
             </li>
-
-            {/* Botón Carrito (separado) */}
-            <li className="nav-item">
-              <Link to="/carrito" className="btn btn-outline-light btn-sm fw-bold px-3">
-                🛒 Carrito
-                {cantidadItems > 0 && (
-                  <span className="badge bg-danger ms-2">{cantidadItems}</span>
-                )}
-              </Link>
-            </li>
-
-            {/* Botón Iniciar Sesión / Usuario activo (separado) */}
-            <li className="nav-item">
-              {estaAutenticado ? (
-                <div className="d-flex align-items-center gap-2">
-                  <span className="text-light small">
-                    👤 {usuario?.nombre || 'Usuario'}
-                  </span>
-                  <button
-                    type="button"
-                    className="btn btn-outline-secondary btn-sm fw-bold"
-                    onClick={manejarLogout}
-                  >
-                    Salir
-                  </button>
-                </div>
-              ) : (
-                <Link to="/login" className="btn btn-danger btn-sm fw-bold px-3">
-                  Iniciar Sesión
-                </Link>
-              )}
-            </li>
-
-            {/* Botón Admin (separado al final; si no hay sesión te lleva al login) */}
-            {(!estaAutenticado || usuario?.rol === 'ADMIN' || usuario?.rol === 'VENDEDOR') && (
-              <li className="nav-item">
-                <Link to="/admin" className="btn btn-warning btn-sm fw-bold text-dark px-3">
-                  ⚙️ Admin
-                </Link>
-              </li>
-            )}
           </ul>
+
+          <div className="d-flex flex-wrap align-items-center gap-2">
+            {/* 1. Botón Carrito */}
+            <Link to="/carrito" className="btn btn-outline-light btn-sm fw-bold px-3">
+              🛒 Carrito
+              {cantidadItems > 0 && (
+                <span className="badge bg-danger ms-2">{cantidadItems}</span>
+              )}
+            </Link>
+
+            {/* 2. Botón Iniciar Sesión / Cerrar Sesión */}
+            {estaAutenticado ? (
+              <>
+                <span className="text-light small px-2">
+                  👤 {usuario?.nombre}
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary btn-sm fw-bold px-3"
+                  onClick={manejarLogout}
+                >
+                  Salir
+                </button>
+              </>
+            ) : (
+              <Link to="/login" className="btn btn-danger btn-sm fw-bold px-3">
+                Iniciar Sesión
+              </Link>
+            )}
+
+            {/* 3. Botón Admin */}
+            {puedeVerAdmin && (
+              <Link to="/admin" className="btn btn-warning btn-sm fw-bold text-dark px-3">
+                ⚙️ Admin
+              </Link>
+            )}
+          </div>
         </div>
       </div>
     </nav>
