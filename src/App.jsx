@@ -10,6 +10,7 @@ import Packs from './pages/Packs';
 import Carrito from './pages/Carrito';
 import Admin from './pages/Admin';
 import Login from './pages/Login';
+import LoginAdmin from './pages/LoginAdmin';
 import NotFound from './pages/NotFound';
 import {
   obtenerProductos,
@@ -52,7 +53,8 @@ export default function App() {
   const [categoriasApi, setCategoriasApi] = useState([]);
 
   const location = useLocation();
-  const esVistaAdmin = location.pathname.startsWith('/admin');
+  const ocultarNavbar =
+    location.pathname.startsWith('/admin') || location.pathname === '/login-admin';
 
   function normalizarProducto(item, listaCategorias = categoriasApi) {
     const idCat = item.categoriaId || item.categoria_id || item.categoria?.id;
@@ -166,4 +168,60 @@ export default function App() {
       throw error;
     }
   }
+
+  return (
+    <div className="d-flex flex-column min-vh-100">
+      {!ocultarNavbar && <Navbar cantidadItems={carrito.length} />}
+
+      <main className="flex-grow-1">
+        <Routes>
+          <Route
+            path="/"
+            element={<Inicio inventario={inventario} onAgregar={agregarAlCarrito} />}
+          />
+          <Route
+            path="/vandal"
+            element={<Vandal inventario={inventario} onAgregar={agregarAlCarrito} />}
+          />
+          <Route
+            path="/phantom"
+            element={<Phantom inventario={inventario} onAgregar={agregarAlCarrito} />}
+          />
+          <Route
+            path="/operator"
+            element={<Operator inventario={inventario} onAgregar={agregarAlCarrito} />}
+          />
+          <Route
+            path="/packs"
+            element={<Packs inventario={inventario} onAgregar={agregarAlCarrito} />}
+          />
+          <Route
+            path="/carrito"
+            element={
+              <Carrito
+                carrito={carrito}
+                onEliminar={eliminarDelCarrito}
+                onVaciar={vaciarCarrito}
+              />
+            }
+          />
+          <Route path="/login" element={<Login />} />
+          <Route path="/login-admin" element={<LoginAdmin />} />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute rolesPermitidos={['ADMIN', 'VENDEDOR']}>
+                <Admin
+                  inventario={inventario}
+                  onAgregarProducto={agregarProductoInventario}
+                  onEliminarProducto={eliminarProductoInventario}
+                />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </main>
+    </div>
+  );
 }
