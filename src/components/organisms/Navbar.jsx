@@ -11,8 +11,7 @@ export default function Navbar({ cantidadItems = 0 }) {
     navigate('/');
   }
 
-  const puedeVerAdmin =
-    !estaAutenticado || usuario?.rol === 'ADMIN' || usuario?.rol === 'VENDEDOR';
+  const esAdmin = usuario?.rol === 'ADMIN' || usuario?.rol === 'VENDEDOR';
 
   return (
     <nav className="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-secondary sticky-top py-3">
@@ -53,7 +52,6 @@ export default function Navbar({ cantidadItems = 0 }) {
           </ul>
 
           <div className="d-flex flex-wrap align-items-center gap-2">
-            {/* 1. Botón Carrito */}
             <Link to="/carrito" className="btn btn-outline-light btn-sm fw-bold px-3">
               🛒 Carrito
               {cantidadItems > 0 && (
@@ -61,9 +59,13 @@ export default function Navbar({ cantidadItems = 0 }) {
               )}
             </Link>
 
-            {/* 2. Botón Iniciar Sesión / Cerrar Sesión */}
             {estaAutenticado ? (
               <>
+                {esAdmin && (
+                  <Link to="/admin" className="btn btn-warning btn-sm fw-bold text-dark px-3">
+                    ⚙️ Panel Admin
+                  </Link>
+                )}
                 <span className="text-light small px-2">
                   👤 {usuario?.nombre}
                 </span>
@@ -76,16 +78,14 @@ export default function Navbar({ cantidadItems = 0 }) {
                 </button>
               </>
             ) : (
-              <Link to="/login" className="btn btn-danger btn-sm fw-bold px-3">
-                Iniciar Sesión
-              </Link>
-            )}
-
-            {/* 3. Botón Admin */}
-            {puedeVerAdmin && (
-              <Link to="/admin" className="btn btn-warning btn-sm fw-bold text-dark px-3">
-                ⚙️ Admin
-              </Link>
+              <>
+                <Link to="/login" className="btn btn-danger btn-sm fw-bold px-3">
+                  Usuario
+                </Link>
+                <Link to="/login-admin" className="btn btn-warning btn-sm fw-bold text-dark px-3">
+                  ⚙️ Admin
+                </Link>
+              </>
             )}
           </div>
         </div>

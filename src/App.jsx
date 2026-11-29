@@ -55,11 +55,24 @@ export default function App() {
   const esVistaAdmin = location.pathname.startsWith('/admin');
 
   function normalizarProducto(item, listaCategorias = categoriasApi) {
+    const idCat = item.categoriaId || item.categoria_id || item.categoria?.id;
     const catObj = listaCategorias.find(function (c) {
-      return c.id === item.categoriaId;
+      return Number(c.id) === Number(idCat);
     });
-    const nombreCategoria =
-      catObj?.nombre || MAPA_CATEGORIAS_POR_ID[item.categoriaId] || item.categoria || '';
+
+    const nombreBruto =
+      catObj?.nombre ||
+      item.categoria?.nombre ||
+      (typeof item.categoria === 'string' ? item.categoria : '') ||
+      MAPA_CATEGORIAS_POR_ID[idCat] ||
+      '';
+
+    const limpio = nombreBruto.trim().toLowerCase();
+    let nombreCategoria = nombreBruto;
+    if (limpio.includes('vandal')) nombreCategoria = 'Vandal';
+    else if (limpio.includes('phantom')) nombreCategoria = 'Phantom';
+    else if (limpio.includes('operator')) nombreCategoria = 'Operator';
+    else if (limpio.includes('pack')) nombreCategoria = 'Packs';
 
     return {
       ...item,
@@ -71,20 +84,22 @@ export default function App() {
     try {
       const [productosData, categoriasData] = await Promise.all([
         obtenerProductos(),
-        obtenerCategorias().catch(function () { return []; }),
+        obtenerCategorias().catch(function () {
+          return [];
+        }),
       ]);
 
       const cats = Array.isArray(categoriasData) ? categoriasData : [];
       setCategoriasApi(cats);
 
       if (Array.isArray(productosData) && productosData.length > 0) {
-        setInventario(
-          productosData.map(function (p) {
-            return normalizarProducto(p, cats);
-          })
-        );
+        const normalizados = productosData.map(function (p) {
+          return normalizarProducto(p, cats);
+        });
+        setInventario(normalizados);
       }
     } catch {
+      // Mantiene INVENTARIO_INICIAL si el backend aún no responde
     }
   }
 
@@ -93,12 +108,18 @@ export default function App() {
   }, []);
 
   function agregarAlCarrito(producto) {
-    setCarrito(function (prev) { return [...prev, producto]; });
+    setCarrito(function (prev) {
+      return [...prev, producto];
+    });
     alert(`¡${producto.nombre} se agregó al carrito!`);
   }
 
   function eliminarDelCarrito(indexEliminar) {
-    setCarrito(carrito.filter(function (_, index) { return index !== indexEliminar; }));
+    setCarrito(
+      carrito.filter(function (_, index) {
+        return index !== indexEliminar;
+      })
+    );
   }
 
   function vaciarCarrito() {
@@ -136,83 +157,13 @@ export default function App() {
     try {
       await eliminarProducto(idEliminar);
       setInventario(function (prev) {
-        return prev.filter(function (item) { return item.id !== idEliminar; });
+        return prev.filter(function (item) {
+          return item.id !== idEliminar;
+        });
       });
     } catch (error) {
       alert('Error al eliminar en backend: ' + error.message);
       throw error;
     }
   }
-
-  return (
-    <div className="text-white min-vh-100">
-      {!esVistaAdmin && <Navbar cantidadItems={carrito.length} />}
-      <Routes>
-        <Route path="/" element={<Inicio onAgregar={agregarAlCarrito} />} />
-        <Route path="/login" element={<Login />} />
-
-        <Route
-          path="/vandal"
-          element={
-            <Vandal
-              productos={inventario.filter(function (item) { return item.categoria === 'Vandal'; })}
-              onAgregar={agregarAlCarrito}
-            />
-          }
-        />
-        <Route
-          path="/phantom"
-          element={
-            <Phantom
-              productos={inventario.filter(function (item) { return item.categoria === 'Phantom'; })}
-              onAgregar={agregarAlCarrito}
-            />
-          }
-        />
-        <Route
-          path="/operator"
-          element={
-            <Operator
-              productos={inventario.filter(function (item) { return item.categoria === 'Operator'; })}
-              onAgregar={agregarAlCarrito}
-            />
-          }
-        />
-        <Route
-          path="/packs"
-          element={
-            <Packs
-              productos={inventario.filter(function (item) { return item.categoria === 'Packs'; })}
-              onAgregar={agregarAlCarrito}
-            />
-          }
-        />
-
-        <Route
-          path="/carrito"
-          element={
-            <Carrito
-              items={carrito}
-              onEliminar={eliminarDelCarrito}
-              onVaciar={vaciarCarrito}
-            />
-          }
-        />
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute rolesPermitidos={['ADMIN', 'VENDEDOR']}>
-              <Admin
-                productos={inventario}
-                onAgregarProducto={agregarProductoInventario}
-                onEliminarProducto={eliminarProductoInventario}
-              />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </div>
-  );
 }
