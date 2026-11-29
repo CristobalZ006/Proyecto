@@ -43,7 +43,7 @@ export default function Admin({ productos = [], onAgregarProducto, onEliminarPro
 
   function handleLogout() {
     cerrarSesion();
-    navigate('/login');
+    navigate('/login-admin');
   }
 
   function handleProductoChange(e) {
@@ -95,19 +95,39 @@ export default function Admin({ productos = [], onAgregarProducto, onEliminarPro
 
   return (
     <div className="d-flex flex-column min-vh-100">
-      <div className="container my-5 flex-grow-1">
-        <div className="d-flex justify-content-between align-items-center mb-4 border-bottom border-secondary pb-3">
-          <div>
-            <h2 className="text-white mb-0">
-              {esAdmin ? '⚙️ Panel de Administración' : '📋 Panel de Vendedor'}
-            </h2>
-            <small className="text-secondary">
-              Sesión activa: <span className="text-warning">{usuario?.correo}</span> ({usuario?.rol})
-            </small>
+      <nav className="navbar navbar-dark bg-dark border-bottom border-warning py-3">
+        <div className="container d-flex justify-content-between align-items-center">
+          <div className="d-flex align-items-center gap-2">
+            <span className="fw-bold text-warning fs-4">ValoSpark Admin</span>
+            <span className="badge bg-warning text-dark fw-bold">{usuario?.rol}</span>
           </div>
-          <button className="btn btn-outline-danger btn-sm fw-bold" onClick={handleLogout}>
-            🚪 Cerrar Sesión
-          </button>
+          <div className="d-flex align-items-center gap-2">
+            <button
+              type="button"
+              className="btn btn-outline-light btn-sm"
+              onClick={function () { navigate('/'); }}
+            >
+              Ver Tienda Pública
+            </button>
+            <button
+              type="button"
+              className="btn btn-danger btn-sm fw-bold"
+              onClick={handleLogout}
+            >
+              🚪 Cerrar Sesión
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <div className="container my-5 flex-grow-1">
+        <div className="mb-4 border-bottom border-secondary pb-3">
+          <h2 className="text-white mb-0">
+            {esAdmin ? '⚙️ Panel de Administración' : '📋 Panel de Vendedor'}
+          </h2>
+          <small className="text-secondary">
+            Sesión activa: <span className="text-warning">{usuario?.correo}</span> ({usuario?.rol})
+          </small>
         </div>
 
         {notificacion && (

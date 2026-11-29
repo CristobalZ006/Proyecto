@@ -169,6 +169,19 @@ export default function App() {
     }
   }
 
+  const productosVandal = inventario.filter(function (p) {
+    return p.categoria?.toLowerCase() === 'vandal';
+  });
+  const productosPhantom = inventario.filter(function (p) {
+    return p.categoria?.toLowerCase() === 'phantom';
+  });
+  const productosOperator = inventario.filter(function (p) {
+    return p.categoria?.toLowerCase() === 'operator';
+  });
+  const productosPacks = inventario.filter(function (p) {
+    return p.categoria?.toLowerCase() === 'packs';
+  });
+
   return (
     <div className="d-flex flex-column min-vh-100">
       {!ocultarNavbar && <Navbar cantidadItems={carrito.length} />}
@@ -177,23 +190,23 @@ export default function App() {
         <Routes>
           <Route
             path="/"
-            element={<Inicio inventario={inventario} onAgregar={agregarAlCarrito} />}
+            element={<Inicio onAgregar={agregarAlCarrito} />}
           />
           <Route
             path="/vandal"
-            element={<Vandal inventario={inventario} onAgregar={agregarAlCarrito} />}
+            element={<Vandal productos={productosVandal} onAgregar={agregarAlCarrito} />}
           />
           <Route
             path="/phantom"
-            element={<Phantom inventario={inventario} onAgregar={agregarAlCarrito} />}
+            element={<Phantom productos={productosPhantom} onAgregar={agregarAlCarrito} />}
           />
           <Route
             path="/operator"
-            element={<Operator inventario={inventario} onAgregar={agregarAlCarrito} />}
+            element={<Operator productos={productosOperator} onAgregar={agregarAlCarrito} />}
           />
           <Route
             path="/packs"
-            element={<Packs inventario={inventario} onAgregar={agregarAlCarrito} />}
+            element={<Packs productos={productosPacks} onAgregar={agregarAlCarrito} />}
           />
           <Route
             path="/carrito"
@@ -212,7 +225,7 @@ export default function App() {
             element={
               <ProtectedRoute rolesPermitidos={['ADMIN', 'VENDEDOR']}>
                 <Admin
-                  inventario={inventario}
+                  productos={inventario}
                   onAgregarProducto={agregarProductoInventario}
                   onEliminarProducto={eliminarProductoInventario}
                 />
