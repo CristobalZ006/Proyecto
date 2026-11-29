@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Routes, Route } from 'react-router-dom';
-import NotFound from './pages/NotFound';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/organisms/Navbar';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import Inicio from './pages/Inicio';
@@ -11,6 +10,7 @@ import Packs from './pages/Packs';
 import Carrito from './pages/Carrito';
 import Admin from './pages/Admin';
 import Login from './pages/Login';
+import NotFound from './pages/NotFound';
 import {
   obtenerProductos,
   obtenerCategorias,
@@ -51,6 +51,9 @@ export default function App() {
   const [inventario, setInventario] = useState(INVENTARIO_INICIAL);
   const [categoriasApi, setCategoriasApi] = useState([]);
 
+  const location = useLocation();
+  const esVistaAdmin = location.pathname.startsWith('/admin');
+
   function normalizarProducto(item, listaCategorias = categoriasApi) {
     const catObj = listaCategorias.find(function (c) {
       return c.id === item.categoriaId;
@@ -82,7 +85,6 @@ export default function App() {
         );
       }
     } catch {
-      // Mantiene INVENTARIO_INICIAL si el backend aún no responde
     }
   }
 
@@ -144,7 +146,7 @@ export default function App() {
 
   return (
     <div className="text-white min-vh-100">
-      <Navbar cantidadItems={carrito.length} />
+      {!esVistaAdmin && <Navbar cantidadItems={carrito.length} />}
       <Routes>
         <Route path="/" element={<Inicio onAgregar={agregarAlCarrito} />} />
         <Route path="/login" element={<Login />} />
@@ -208,29 +210,6 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/carrito"
-          element={
-            <Carrito
-              items={carrito}
-              onEliminar={eliminarDelCarrito}
-              onVaciar={vaciarCarrito}
-            />
-          }
-        />
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute rolesPermitidos={['ADMIN', 'VENDEDOR']}>
-              <Admin
-                productos={inventario}
-                onAgregarProducto={agregarProductoInventario}
-                onEliminarProducto={eliminarProductoInventario}
-              />
-            </ProtectedRoute>
-          }
-        />
-
 
         <Route path="*" element={<NotFound />} />
       </Routes>
