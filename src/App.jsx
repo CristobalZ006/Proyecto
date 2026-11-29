@@ -67,14 +67,15 @@ export default function App() {
       item.categoria?.nombre ||
       (typeof item.categoria === 'string' ? item.categoria : '') ||
       MAPA_CATEGORIAS_POR_ID[idCat] ||
+      item.nombre ||
       '';
 
     const limpio = nombreBruto.trim().toLowerCase();
-    let nombreCategoria = nombreBruto;
-    if (limpio.includes('vandal')) nombreCategoria = 'Vandal';
-    else if (limpio.includes('phantom')) nombreCategoria = 'Phantom';
+    let nombreCategoria = 'Vandal';
+    if (limpio.includes('phantom')) nombreCategoria = 'Phantom';
     else if (limpio.includes('operator')) nombreCategoria = 'Operator';
-    else if (limpio.includes('pack')) nombreCategoria = 'Packs';
+    else if (limpio.includes('pack') || limpio.includes('bundle')) nombreCategoria = 'Packs';
+    else if (limpio.includes('vandal')) nombreCategoria = 'Vandal';
 
     return {
       ...item,
@@ -98,7 +99,19 @@ export default function App() {
         const normalizados = productosData.map(function (p) {
           return normalizarProducto(p, cats);
         });
-        setInventario(normalizados);
+
+        // Si en la BD aún no se han cargado Phantom, Operator o Packs, rellena con el catálogo base
+        const categoriasFaltantes = ['Vandal', 'Phantom', 'Operator', 'Packs'].filter(function (cat) {
+          return !normalizados.some(function (p) {
+            return p.categoria?.toLowerCase() === cat.toLowerCase();
+          });
+        });
+
+        const respaldoFaltantes = INVENTARIO_INICIAL.filter(function (base) {
+          return categoriasFaltantes.includes(base.categoria);
+        });
+
+        setInventario([...normalizados, ...respaldoFaltantes]);
       }
     } catch {
       // Mantiene INVENTARIO_INICIAL si el backend aún no responde
@@ -212,7 +225,7 @@ export default function App() {
             path="/carrito"
             element={
               <Carrito
-                carrito={carrito}
+                items={carrito}
                 onEliminar={eliminarDelCarrito}
                 onVaciar={vaciarCarrito}
               />
