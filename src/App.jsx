@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Routes, Route } from 'react-router-dom';
+import NotFound from './pages/NotFound';
 import Navbar from './components/organisms/Navbar';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import Inicio from './pages/Inicio';
@@ -207,6 +208,31 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/carrito"
+          element={
+            <Carrito
+              items={carrito}
+              onEliminar={eliminarDelCarrito}
+              onVaciar={vaciarCarrito}
+            />
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute rolesPermitidos={['ADMIN', 'VENDEDOR']}>
+              <Admin
+                productos={inventario}
+                onAgregarProducto={agregarProductoInventario}
+                onEliminarProducto={eliminarProductoInventario}
+              />
+            </ProtectedRoute>
+          }
+        />
+
+
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </div>
   );
